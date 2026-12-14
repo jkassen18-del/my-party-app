@@ -52,3 +52,6 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+      - name: Validate Workers bundle and deployment configuration
+        run: npx --no-install wrangler deploy --dry-run --env staging --config wrangler.jsonc

@@ -68,6 +68,9 @@ jobs:
       - name: Build selected release
         run: npm run build
 
+      - name: Validate Workers bundle
+        run: npx --no-install wrangler deploy --dry-run --env staging --config wrangler.jsonc
+
   deploy-staging:
     name: Deploy to staging
     needs: validate-release
