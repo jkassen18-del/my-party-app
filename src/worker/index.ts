@@ -88,6 +88,23 @@ app.get("/api/events", async (c) => {
   return c.json({ events: result.results || [], city, environment: c.env.APP_ENV });
 });
 
+app.get("/api/events/:id", async (c) => {
+  const event = await c.env.DB.prepare(
+    "SELECT e.id, e.title, e.description, e.start_at, e.end_at, e.timezone, " +
+    "e.ticket_mode, e.price_zar, e.age_restriction, e.is_verified, e.is_demo, " +
+    "v.name AS venue_name, v.address, v.city, v.province, " +
+    "GROUP_CONCAT(i.name, ', ') AS categories " +
+    "FROM events e JOIN venues v ON v.id = e.venue_id " +
+    "LEFT JOIN event_interests ei ON ei.event_id = e.id " +
+    "LEFT JOIN interests i ON i.id = ei.interest_id " +
+    "WHERE e.id = ? AND e.status = 'published' AND (e.is_demo = 0 OR ? = 'staging') " +
+    "GROUP BY e.id"
+  ).bind(c.req.param("id"), c.env.APP_ENV).first<EventRow>();
+
+  if (!event) return c.json({ error: "Event not found." }, 404);
+  return c.json({ event });
+});
+
 app.get("/api/me/rsvps", async (c) => {
   const sessionId = c.req.query("sessionId");
   if (!isSessionId(sessionId)) {

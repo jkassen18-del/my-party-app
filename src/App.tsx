@@ -136,6 +136,30 @@ export default function App() {
     }
   }, [selected]);
 
+  useEffect(() => {
+    const sharedEventId = new URLSearchParams(window.location.search).get("event");
+    if (!sharedEventId) return;
+
+    const controller = new AbortController();
+    void fetch("/api/events/" + encodeURIComponent(sharedEventId), { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("This shared event is no longer available.");
+        return await response.json() as { event: EventItem };
+      })
+      .then(({ event }) => {
+        setSelected(event);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("event");
+        window.history.replaceState({}, "", url.pathname + url.hash);
+      })
+      .catch((cause) => {
+        if (cause instanceof DOMException && cause.name === "AbortError") return;
+        setNotice(cause instanceof Error ? cause.message : "This shared event is no longer available.");
+      });
+
+    return () => controller.abort();
+  }, []);
+
   async function toggleGoing(event: EventItem) {
     setBusyEvent(event.id);
     setNotice("");
