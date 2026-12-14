@@ -1,13 +1,33 @@
 {
-  "name": "party-game-app",
-  "version": "1.0.0",
-  "description": "Multiplayer party game platform",
-  "main": "server.js",
+  "name": "where-to-next",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19.0" },
   "scripts": {
-    "start": "node server.js"
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc -b",
+    "test": "python3 -m unittest discover -s tests -v",
+    "check": "npm run typecheck && npm test",
+    "deploy:staging": "npm run build && wrangler deploy --config wrangler.jsonc --env staging",
+    "deploy:production": "npm run build && wrangler deploy --config wrangler.jsonc --env production"
   },
   "dependencies": {
-    "express": "^4.19.2",
-    "socket.io": "^4.7.5"
+    "hono": "5.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.1",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "6.3.1",
+    "@cloudflare/workers-types": "5.20261210.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "wrangler": "4.173.1"
   }
 }
