@@ -1,0 +1,74 @@
+name: Main build and numbered release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-test:
+    name: Build and test main
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22.12.0
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  create-release:
+    name: Create next Release
+    needs: build-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Create sequential Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          existing="$(gh api "repos/$REPOSITORY/releases?per_page=100" --paginate --jq '.[].name' || true)"
+          next_number="$(printf '%s\n' "$existing" | awk -F'#' '/^Release#[0-9]+$/ { if ($2 > max) max=$2 } END { print max+1 }')"
+          release_name="Release#$next_number"
+          release_tag="release-$next_number"
+          deployment_url="https://github.com/$REPOSITORY/actions/workflows/review-deployment.yml?ref=$release_tag"
+          body="$(printf 'Build and tests passed on main.\n\nCommit: %s\n\n[Review deployment](%s)\n\nOpen the workflow, click Run workflow, choose staging, production or both, optionally add a comment, then deploy. The workflow deploys this exact release tag.' "$COMMIT_SHA" "$deployment_url")"
+          gh api --method POST "repos/$REPOSITORY/releases" \
+            -f tag_name="$release_tag" \
+            -f target_commitish="$COMMIT_SHA" \
+            -f name="$release_name" \
+            -f body="$body" \
+            -F draft=false \
+            -F prerelease=false
