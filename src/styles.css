@@ -1,20 +1,24 @@
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-  color: #19191d;
-  background: #f5f5f7;
+  font-family: var(--font-text);
+  color: var(--color-label-primary);
+  background: var(--color-bg-primary);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --red: #ff3b30;
-  --red-dark: #d70015;
-  --red-soft: rgba(255, 59, 48, .11);
-  --ink: #19191d;
-  --muted: #77777f;
-  --line: rgba(20, 20, 24, .09);
-  --surface: #fff;
-  --bg: #f5f5f7;
-  --radius-card: 22px;
-  --shadow-card: 0 12px 32px rgba(20, 20, 30, .055);
+  --red: var(--color-red);
+  --red-dark: var(--color-red-hover);
+  --red-soft: var(--color-red-light);
+  --ink: var(--color-label-primary);
+  --muted: var(--color-label-secondary);
+  --line: var(--color-separator);
+  --surface: var(--color-surface-primary);
+  --bg: var(--color-bg-primary);
+  --shadow-card: var(--shadow-lg);
+  --color-accent: var(--color-red);
+  --color-accent-hover: var(--color-red-hover);
+  --color-accent-light: var(--color-red-light);
+  --border-color-focused: var(--color-red);
+  --border-focused: 2px solid var(--color-red);
 }
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; }
